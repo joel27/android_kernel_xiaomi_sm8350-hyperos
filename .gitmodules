@@ -3,4 +3,4 @@
 	url = https://github.com/Baka-SU/BakaSU
 [submodule "KernelSU"]
 	path = KernelSU
-	url = https://github.com/Baka-SU/BakaSU
+	url = https://github.com/joel27/BakaSU.git
