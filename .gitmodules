@@ -4,3 +4,4 @@
 [submodule "KernelSU"]
 	path = KernelSU
 	url = https://github.com/joel27/BakaSU.git
+	branch = main
