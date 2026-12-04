@@ -105,6 +105,13 @@
 
 #ifdef CONFIG_KSU_SUSFS
 extern struct selinux_state fake_state;
+
+/* BakaSU never fills fake_state. Fall back to the real state so a zeroed
+ * fake_state (NULL ->ss) can never be dereferenced. */
+static inline struct selinux_state *ksu_fake_state(void)
+{
+ return fake_state.ss ? &fake_state : &selinux_state;
+}
 extern bool ksu_selinux_hide_running __read_mostly;
 #endif
 
@@ -6636,7 +6643,7 @@ static int my_setprocattr(const char *name, void *value, size_t size)
 			size--;
 		}
 
-		error = security_context_to_sid(&fake_state, value, size,
+		error = security_context_to_sid(ksu_fake_state(), value, size,
 						&sid, GFP_KERNEL);
 		if (error)
 			return error;
