@@ -104,7 +104,7 @@
 #include "avc_ss.h"
 
 #ifdef CONFIG_KSU_SUSFS
-extern struct selinux_state fake_state;
+struct selinux_state fake_state;
 
 /* BakaSU never fills fake_state. Fall back to the real state so a zeroed
  * fake_state (NULL ->ss) can never be dereferenced. */
