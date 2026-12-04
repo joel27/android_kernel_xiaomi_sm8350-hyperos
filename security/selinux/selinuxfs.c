@@ -43,6 +43,13 @@
 
 #ifdef CONFIG_KSU_SUSFS
 extern struct selinux_state fake_state;
+
+/* BakaSU never fills fake_state. Fall back to the real state so a zeroed
+ * fake_state (NULL ->ss) can never be dereferenced. */
+static inline struct selinux_state *ksu_fake_state(void)
+{
+ return fake_state.ss ? &fake_state : &selinux_state;
+}
 extern struct page *fake_status;
 extern struct static_key_false fake_status_initialize_key;
 extern struct mutex *ksu_selinux_status_lock;
@@ -684,11 +691,11 @@ static ssize_t my_write_context(struct file *file, char *buf, size_t size)
 	if (length)
 		goto out;
 
-	length = security_context_to_sid(&fake_state, buf, size, &sid, GFP_KERNEL);
+	length = security_context_to_sid(ksu_fake_state(), buf, size, &sid, GFP_KERNEL);
 	if (length)
 		goto out;
 
-	length = security_sid_to_context(&fake_state, sid, &canon, &len);
+	length = security_sid_to_context(ksu_fake_state(), sid, &canon, &len);
 	if (length)
 		goto out;
 
@@ -987,15 +994,15 @@ static ssize_t my_write_access(struct file *file, char *buf, size_t size)
 	if (sscanf(buf, "%s %s %hu", scon, tcon, &tclass) != 3)
 		goto out;
 
-	length = security_context_str_to_sid(&fake_state, scon, &ssid, GFP_KERNEL);
+	length = security_context_str_to_sid(ksu_fake_state(), scon, &ssid, GFP_KERNEL);
 	if (length)
 		goto out;
 
-	length = security_context_str_to_sid(&fake_state, tcon, &tsid, GFP_KERNEL);
+	length = security_context_str_to_sid(ksu_fake_state(), tcon, &tsid, GFP_KERNEL);
 	if (length)
 		goto out;
 
-	security_compute_av_user(&fake_state, ssid, tsid, tclass, &avd);
+	security_compute_av_user(ksu_fake_state(), ssid, tsid, tclass, &avd);
 
 	length = scnprintf(buf, SIMPLE_TRANSACTION_LIMIT,
 			  "%x %x %x %x %u %x",
