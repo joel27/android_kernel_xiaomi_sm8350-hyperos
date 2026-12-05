@@ -104,7 +104,7 @@ static void inotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark)
                 char *dpath;
                 if (!pathname) goto orig_flow;
                 dpath = d_path(&file->f_path, pathname, PAGE_SIZE);
-                if (!dpath) goto out_kfree;
+                if (IS_ERR_OR_NULL(dpath)) goto out_kfree;
                 if (kern_path(dpath, 0, &path)) goto out_kfree;
                 if (!d_backing_inode(path.dentry)) goto out_path_put;
                 seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:0 ", inode_mark->wd, d_backing_inode(path.dentry)->i_ino, d_backing_inode(path.dentry)->i_sb->s_dev, inotify_mark_user_mask(mark));
@@ -133,7 +133,11 @@ void inotify_show_fdinfo(struct seq_file *m, struct file *f) { show_fdinfo(m, f,
 #endif
 
 #ifdef CONFIG_FANOTIFY
+#if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
+static void fanotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark, struct file *file)
+#else
 static void fanotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark)
+#endif // #if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
 {
     unsigned int mflags = 0;
     struct inode *inode;
