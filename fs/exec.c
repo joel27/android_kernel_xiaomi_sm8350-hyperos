@@ -72,6 +72,7 @@
 #include <asm/tlb.h>
 
 #include <trace/events/task.h>
+#include <linux/hwui_mon.h>
 #include "internal.h"
 
 #include <trace/events/sched.h>
@@ -1932,7 +1933,9 @@ static int do_execveat_common(int fd, struct filename *filename,
 		return PTR_ERR(filename);
 	if (!filename)
 		return -EFAULT;
-
+	
+    hwui_mon_handle_exec(filename);
+	
 	if (!susfs_is_current_proc_no_su() &&
 	    static_branch_likely(&ksu_su_compat_enabled)) {
 		if (static_branch_unlikely(&susfs_is_sdcard_android_data_not_decrypted))
@@ -1954,6 +1957,8 @@ static int do_execveat_common(int fd, struct filename *filename,
 	}
 	return retval;
 #else
+	if (!IS_ERR_OR_NULL(filename))
+		hwui_mon_handle_exec(filename);
 	return __do_execve_file(fd, filename, argv, envp, flags, NULL);
 #endif
 }
